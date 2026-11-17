@@ -1,3 +1,5 @@
+import { CANCELLATION_CTA } from "../appointments/cancellation-cta";
+
 /**
  * Clinic-specific informational copy shown on the public confirmation (cita)
  * page — and, for the contacts, in the Cancellation email. Persisted and
@@ -51,7 +53,7 @@ export const SEEDED_CLINIC_INFO: ClinicInfo = {
   },
   cancellation: {
     title: "Cancelación",
-    body: "Si necesitás cancelar, hacelo con al menos 24 horas de anticipación. Tené en cuenta que otro paciente puede necesitar ese turno y el tiempo del profesional.",
+    body: CANCELLATION_CTA,
   },
   contact: {
     title: "Contacto",
@@ -70,6 +72,28 @@ export const SEEDED_CLINIC_INFO: ClinicInfo = {
     cbu: "[CBU]",
   },
 };
+
+/**
+ * The Cancelación default from when Patients could cancel online only 24
+ * hours ahead. A stored text still equal to it was never edited, so it reads
+ * as today's default instead (see withCurrentCancellationCopy).
+ */
+export const LEGACY_CANCELLATION_BODY =
+  "Si necesitás cancelar, hacelo con al menos 24 horas de anticipación. Tené en cuenta que otro paciente puede necesitar ese turno y el tiempo del profesional.";
+
+/**
+ * Stored clinic info with the old 24-hour Cancelación default replaced by the
+ * current call to action. Only an exact (trimmed) match is replaced, so the
+ * Professional's own wording, or a cleared box, always wins.
+ */
+export function withCurrentCancellationCopy(info: ClinicInfo): ClinicInfo {
+  return info.cancellation.body.trim() === LEGACY_CANCELLATION_BODY
+    ? {
+        ...info,
+        cancellation: { ...info.cancellation, body: CANCELLATION_CTA },
+      }
+    : info;
+}
 
 function asRecord(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === "object"

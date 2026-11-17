@@ -1,5 +1,9 @@
 import type { Db } from "mongodb";
-import { SEEDED_CLINIC_INFO, type ClinicInfo } from "./clinic-info";
+import {
+  SEEDED_CLINIC_INFO,
+  withCurrentCancellationCopy,
+  type ClinicInfo,
+} from "./clinic-info";
 import type { ClinicInfoRepository } from "./clinic-info-repository";
 
 const COLLECTION = "clinicInfo";
@@ -15,7 +19,9 @@ export class MongoClinicInfoRepository implements ClinicInfoRepository {
 
   async get(): Promise<ClinicInfo> {
     const doc = await this.db.collection(COLLECTION).findOne({ key: KEY });
-    return (doc?.info as ClinicInfo | undefined) ?? SEEDED_CLINIC_INFO;
+    const info = doc?.info as ClinicInfo | undefined;
+    // An unedited 24-hour Cancelación default reads as today's copy.
+    return info ? withCurrentCancellationCopy(info) : SEEDED_CLINIC_INFO;
   }
 
   async save(info: ClinicInfo): Promise<void> {
