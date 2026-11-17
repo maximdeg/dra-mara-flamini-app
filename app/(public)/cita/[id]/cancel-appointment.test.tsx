@@ -38,6 +38,16 @@ describe("CancelAppointment", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("asks the Patient to cancel so someone else can use the slot", () => {
+    renderCancel({ isScheduled: true, withinWindow: true });
+    expect(
+      screen.getByText(
+        "¿No podés venir? Cancelá tu turno para que otro paciente pueda usarlo.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/24 horas/)).not.toBeInTheDocument();
+  });
+
   it("opens a confirmation dialog within the window", () => {
     renderCancel({ isScheduled: true, withinWindow: true });
     fireEvent.click(screen.getByRole("button", { name: "Cancelar cita" }));

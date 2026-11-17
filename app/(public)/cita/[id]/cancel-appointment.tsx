@@ -1,5 +1,6 @@
 "use client";
 
+import { CANCELLATION_CTA } from "@/lib/appointments/cancellation-cta";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -92,10 +93,7 @@ export function CancelAppointment({
         </span>
         ¿Necesitás cancelar tu cita?
       </h2>
-      <p className={styles.copy}>
-        Podés cancelar hasta 24 horas antes del horario programado. Tené en
-        cuenta que otro paciente puede necesitar ese turno.
-      </p>
+      <p className={styles.copy}>{CANCELLATION_CTA}</p>
       <div className={styles.actions}>
         <Button variant="destructive" onClick={() => setOpen(true)}>
           Cancelar cita
