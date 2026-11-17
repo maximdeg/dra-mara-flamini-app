@@ -50,3 +50,21 @@ export function tomorrowInArgentina(now: Date): string {
   const [year, month, day] = todayInArgentina(now).split("-").map(Number);
   return new Date(Date.UTC(year, month - 1, day + 1)).toISOString().slice(0, 10);
 }
+
+/**
+ * The current Argentine wall-clock time of day, in minutes since midnight
+ * (0–1439), as of `now` — regardless of the server's zone.
+ */
+export function minutesOfDayInArgentina(now: Date): number {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: ARGENTINA_TIME_ZONE,
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    })
+      .formatToParts(now)
+      .map((part) => [part.type, part.value]),
+  );
+  return Number(parts.hour) * 60 + Number(parts.minute);
+}

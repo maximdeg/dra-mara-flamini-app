@@ -1,10 +1,5 @@
-import {
-  addDays,
-  isFixedHoliday,
-  isWeekend,
-  toISODate,
-  weekdayOf,
-} from "./dates";
+import { addDays, isFixedHoliday, isWeekend, weekdayOf } from "./dates";
+import { todayInArgentina } from "../datetime/argentina";
 import type { BookedInterval } from "../appointments/appointment-repository";
 import type { VisitKind } from "../appointments/visit-kind";
 import type { VisitDurations } from "./visit-durations";
@@ -45,6 +40,12 @@ export interface AvailabilityDependencies {
   /** How many days ahead the Booking Window runs; 30 when not given. */
   bookingWindowDays?: number;
   now?: () => Date;
+}
+
+// Today's date on the Argentine calendar — the clinic's — as of the injected
+// clock, whatever zone the server runs in (Vercel runs in UTC).
+function todayFor(deps: AvailabilityDependencies): string {
+  return todayInArgentina((deps.now ?? (() => new Date()))());
 }
 
 function toMinutes(time: string): number {
@@ -140,7 +141,7 @@ export async function bookingWindow(
   kind: VisitKind,
   deps: AvailabilityDependencies,
 ): Promise<string[]> {
-  const today = toISODate((deps.now ?? (() => new Date()))());
+  const today = todayFor(deps);
   const length = deps.bookingWindowDays ?? DEFAULT_BOOKING_WINDOW_DAYS;
   const open: string[] = [];
 
@@ -182,7 +183,7 @@ export async function classifyBookingDateTime(
   kind: VisitKind,
   deps: AvailabilityDependencies,
 ): Promise<BookingDateTimeStatus> {
-  const today = toISODate((deps.now ?? (() => new Date()))());
+  const today = todayFor(deps);
   const length = deps.bookingWindowDays ?? DEFAULT_BOOKING_WINDOW_DAYS;
   if (date < addDays(today, 1) || date > addDays(today, length)) {
     return "outside-window";

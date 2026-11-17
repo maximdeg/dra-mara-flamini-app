@@ -96,12 +96,22 @@ describe("availableTimesFor", () => {
 });
 
 describe("bookingWindow", () => {
-  const now = () => new Date("2026-06-19T08:00:00"); // a Friday
+  const now = () => new Date("2026-06-19T08:00:00-03:00"); // a Friday
 
   it("opens tomorrow and never offers the same day", async () => {
     const days = await bookingWindow("FirstVisit", deps({ now }));
     expect(days).not.toContain("2026-06-19"); // today
     expect(days.every((d) => d > "2026-06-19")).toBe(true);
+  });
+
+  it("follows the Argentine date late in the evening, after UTC midnight", async () => {
+    // 22:00 on Friday the 19th in Argentina is already 01:00 Saturday in UTC.
+    const lateFriday = () => new Date("2026-06-20T01:00:00Z");
+    const days = await bookingWindow("FirstVisit", deps({ now: lateFriday }));
+    expect(days[0]).toBe("2026-06-22");
+    // 30 days after Friday the 19th, not after Saturday the 20th.
+    expect(days.at(-1)).toBe("2026-07-17");
+    expect(days).not.toContain("2026-07-20");
   });
 
   it("excludes weekends, and the earliest open day is the following Monday", async () => {
@@ -138,7 +148,7 @@ describe("bookingWindow", () => {
 });
 
 describe("classifyBookingDateTime", () => {
-  const now = () => new Date("2026-06-19T08:00:00"); // a Friday
+  const now = () => new Date("2026-06-19T08:00:00-03:00"); // a Friday
 
   it("returns 'ok' for a free slot on a bookable day", async () => {
     expect(
@@ -336,7 +346,7 @@ describe("Availability per Visit Kind", () => {
         }
       : day,
   );
-  const now = () => new Date("2026-06-19T12:00:00"); // a Friday
+  const now = () => new Date("2026-06-19T12:00:00-03:00"); // a Friday
 
   it("offers a kind only the times of ranges that accept it", async () => {
     const monday = "2026-06-22";
@@ -400,7 +410,7 @@ describe("Availability per Visit Kind", () => {
 });
 
 describe("Booking Window length set by the Professional", () => {
-  const now = () => new Date("2026-06-19T08:00:00"); // a Friday
+  const now = () => new Date("2026-06-19T08:00:00-03:00"); // a Friday
 
   it("offers dates up to the configured number of days ahead", async () => {
     const days = await bookingWindow(
@@ -457,7 +467,7 @@ describe("Booking Window length set by the Professional", () => {
 });
 
 describe("Booking Window read in one go", () => {
-  const now = () => new Date("2026-06-19T08:00:00"); // a Friday
+  const now = () => new Date("2026-06-19T08:00:00-03:00"); // a Friday
   const fullMonday = ["09:00", "09:20", "09:40"].map((time) => ({
     time,
     durationMinutes: 20,
