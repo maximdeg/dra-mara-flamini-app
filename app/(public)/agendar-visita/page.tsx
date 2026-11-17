@@ -424,12 +424,6 @@ export default function AgendarVisitaPage() {
               </select>
             </Field>
           </div>
-          {date && date === today ? (
-            <Alert variant="info" className={styles.sameDay}>
-              Los turnos para hoy no se pueden cancelar online. Si no podés
-              venir, comunicate con el consultorio.
-            </Alert>
-          ) : null}
         </Card>
 
         <div className={styles.actions}>

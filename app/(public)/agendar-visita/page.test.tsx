@@ -251,7 +251,6 @@ describe("AgendarVisitaPage — booking for today", () => {
     vi.useRealTimers();
   });
 
-  const NOTE = /no se pueden cancelar online/;
 
   async function pickKind() {
     render(<AgendarVisitaPage />);
@@ -268,14 +267,10 @@ describe("AgendarVisitaPage — booking for today", () => {
     expect(screen.getByRole("option", { name: "22/06/2026" })).toBeInTheDocument();
   });
 
-  it("explains that today's Appointments can't be cancelled online", async () => {
+  it("shows no cancellation warning for today, which can be cancelled online", async () => {
     await pickKind();
-    expect(screen.queryByText(NOTE)).not.toBeInTheDocument();
-
     change("Fecha", "2026-06-19");
-    expect(await screen.findByText(NOTE)).toBeInTheDocument();
-
-    change("Fecha", "2026-06-22");
-    await waitFor(() => expect(screen.queryByText(NOTE)).not.toBeInTheDocument());
+    await screen.findByRole("option", { name: "09:20" });
+    expect(screen.queryByText(/cancelar/)).not.toBeInTheDocument();
   });
 });
