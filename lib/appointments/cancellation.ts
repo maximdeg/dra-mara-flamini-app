@@ -40,9 +40,12 @@ export interface CancellationDependencies {
 /** A Patient may cancel only more than this many hours before the start time. */
 export const CANCELLATION_WINDOW_HOURS = 24;
 
-/** The Appointment's start as a local Date. */
+/**
+ * The Appointment's start as an instant: its date and time read on the
+ * Argentine clock (UTC−3, no DST), whatever zone the server runs in.
+ */
 export function startOf(appointment: Pick<Appointment, "date" | "time">): Date {
-  return new Date(`${appointment.date}T${appointment.time}:00`);
+  return new Date(`${appointment.date}T${appointment.time}:00-03:00`);
 }
 
 /**

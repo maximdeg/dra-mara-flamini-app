@@ -6,11 +6,12 @@ import type { Appointment } from "./appointment";
 import {
   cancel,
   patientCanCancel,
+  startOf,
   type CancellationDependencies,
 } from "./cancellation";
 import { InMemoryAppointmentRepository } from "./in-memory-appointment-repository";
 
-const now = new Date("2026-06-19T12:00:00"); // a Friday
+const now = new Date("2026-06-19T12:00:00-03:00"); // a Friday, Argentine noon
 
 function appointment(overrides: Partial<Appointment> = {}): Appointment {
   return {
@@ -58,6 +59,15 @@ function deps(
     ...overrides,
   };
 }
+
+describe("startOf", () => {
+  it("reads the Appointment's date and time on the Argentine clock", () => {
+    // 10:00 in Argentina is 13:00 UTC, whatever zone the server runs in.
+    expect(startOf({ date: "2026-06-22", time: "10:00" }).toISOString()).toBe(
+      "2026-06-22T13:00:00.000Z",
+    );
+  });
+});
 
 describe("patientCanCancel", () => {
   it("is true more than 24h before the start", () => {
