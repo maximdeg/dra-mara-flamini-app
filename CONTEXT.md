@@ -104,7 +104,7 @@ _Avoid_: Day off, Holiday, Blocked day
 (_Weekends and fixed annual holidays — New Year, Christmas — are non-bookable separately; an Unavailable Day is a one-off the Professional sets._)
 
 **Cancellation Window**:
-The period before an Appointment in which a Patient may cancel it themselves — more than 24 hours before the start time. The Professional may cancel at any time, with no such restriction. (An Appointment booked within 24 hours of its slot — every same-day one, and next-morning ones booked the day before — cannot be self-cancelled at all; only the Professional can cancel it. The booking form says so when the Patient picks today.)
+The period in which a Patient may cancel an Appointment themselves: any time before its start, on the Argentine clock — same-day Appointments included. Once it has started, only the Professional can cancel it; she may cancel at any time. Wherever Patients read about cancelling, they see one call to action rather than a deadline: _¿No podés venir? Cancelá tu turno para que otro paciente pueda usarlo._ (see ADR-0008).
 _Avoid_: Cancellation policy, Grace period
 
 ### Notifications

@@ -9,6 +9,6 @@ Patients could only book from tomorrow, so a slot freed later today (by a cancel
 
 ## Consequences
 
-- **The Cancellation Window and Reminder are unchanged.** A same-day Appointment is less than 24 hours away, so only the Professional can cancel it. It also gets only the Confirmation, never a Reminder. The booking form tells the Patient both when they pick today.
+- **The Cancellation Window and Reminder are unchanged.** _(The Cancellation Window part is superseded by [ADR-0008](0008-patients-cancel-until-the-start-time.md): same-day Appointments can now be cancelled online until they start, and the booking form no longer shows the note.)_ A same-day Appointment is less than 24 hours away, so only the Professional can cancel it. It also gets only the Confirmation, never a Reminder. The booking form tells the Patient both when they pick today.
 - **Past dates offer no Time Slots** from Availability any more, even when asked directly.
 - **Appointment Status still uses the server's local date**, so it is not yet on the Argentine clock. That is a separate follow-up.
