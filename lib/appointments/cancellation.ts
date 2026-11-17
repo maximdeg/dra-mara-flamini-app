@@ -9,7 +9,7 @@ export type CancellationRejection =
   | "NotFound"
   | "AlreadyCancelled"
   | "AlreadyCompleted"
-  | "OutsideCancellationWindow";
+  | "AppointmentStarted";
 
 export type CancellationResult =
   | { ok: true; appointment: Appointment }
@@ -37,9 +37,6 @@ export interface CancellationDependencies {
   now?: () => Date;
 }
 
-/** A Patient may cancel only more than this many hours before the start time. */
-export const CANCELLATION_WINDOW_HOURS = 24;
-
 /**
  * The Appointment's start as an instant: its date and time read on the
  * Argentine clock (UTC−3, no DST), whatever zone the server runs in.
@@ -49,23 +46,23 @@ export function startOf(appointment: Pick<Appointment, "date" | "time">): Date {
 }
 
 /**
- * Whether a Patient is within the Cancellation Window — strictly more than 24
- * hours before the start time. (The Professional has no such restriction.)
+ * Whether a Patient is within the Cancellation Window — strictly before the
+ * Appointment's start, on the Argentine clock. (The Professional has no such
+ * restriction.)
  */
 export function patientCanCancel(
   appointment: Pick<Appointment, "date" | "time">,
   now: Date,
 ): boolean {
-  const hoursUntilStart =
-    (startOf(appointment).getTime() - now.getTime()) / 3_600_000;
-  return hoursUntilStart > CANCELLATION_WINDOW_HOURS;
+  return now.getTime() < startOf(appointment).getTime();
 }
 
 /**
  * Cancellation — transition a Scheduled Appointment to Cancelled and send a
  * Cancellation Notice. The Professional may cancel at any time; a Patient only
- * within the Cancellation Window. Cancelling frees the Time Slot (Availability
- * counts only Scheduled times) and frees a place under the per-phone cap.
+ * before the Appointment starts (the Cancellation Window). Cancelling frees
+ * the Time Slot (Availability counts only Scheduled times) and frees a place
+ * under the per-phone cap.
  */
 export async function cancel(
   appointmentId: string,
@@ -87,7 +84,7 @@ export async function cancel(
   }
 
   if (actor === "patient" && !patientCanCancel(appointment, now)) {
-    return { ok: false, rejection: "OutsideCancellationWindow" };
+    return { ok: false, rejection: "AppointmentStarted" };
   }
 
   await deps.repository.markCancelled(appointmentId);

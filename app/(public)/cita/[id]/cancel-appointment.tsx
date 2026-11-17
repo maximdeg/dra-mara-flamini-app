@@ -10,8 +10,7 @@ import { useToast } from "@/components/ui/toast";
 import styles from "./cancel-appointment.module.css";
 
 const REJECTION_MESSAGES: Record<string, string> = {
-  OutsideCancellationWindow:
-    "Solo podés cancelar hasta 24 horas antes del turno.",
+  AppointmentStarted: "Tu cita ya comenzó y no puede cancelarse.",
   AlreadyCancelled: "La cita ya estaba cancelada.",
   AlreadyCompleted: "La cita ya pasó y no puede cancelarse.",
   NotFound: "No se encontró la cita.",
@@ -19,9 +18,9 @@ const REJECTION_MESSAGES: Record<string, string> = {
 const FALLBACK_ERROR = "No se pudo cancelar la cita.";
 
 // Patient cancel control on the confirmation page, wrapped in an explained
-// section. Shown only for a Scheduled Appointment; if the Cancellation Window
-// has closed (within 24h) it explains why instead of offering the button. The
-// server enforces the rule regardless.
+// section. Shown only for a Scheduled Appointment; once it has started (the
+// Cancellation Window has closed) it explains why instead of offering the
+// button. The server enforces the rule regardless.
 export function CancelAppointment({
   appointmentId,
   isScheduled,
@@ -50,7 +49,7 @@ export function CancelAppointment({
           Cancelación
         </h2>
         <p className={styles.note}>
-          Solo podés cancelar hasta 24 horas antes del turno.
+          Tu cita ya comenzó, ya no puede cancelarse online.
         </p>
       </Card>
     );

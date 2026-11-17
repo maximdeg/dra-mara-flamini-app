@@ -28,9 +28,11 @@ describe("CancelAppointment", () => {
     expect(screen.queryByText(/Necesitás cancelar/)).not.toBeInTheDocument();
   });
 
-  it("explains why instead of offering the button outside the window", () => {
+  it("explains why instead of offering the button once it has started", () => {
     renderCancel({ isScheduled: true, withinWindow: false });
-    expect(screen.getByText(/24 horas antes/)).toBeInTheDocument();
+    expect(
+      screen.getByText("Tu cita ya comenzó, ya no puede cancelarse online."),
+    ).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Cancelar cita" }),
     ).not.toBeInTheDocument();

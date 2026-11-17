@@ -70,27 +70,44 @@ describe("startOf", () => {
 });
 
 describe("patientCanCancel", () => {
-  it("is true more than 24h before the start", () => {
+  // `now` is Friday 2026-06-19 at noon in Argentina.
+  it("is true days before the start", () => {
     expect(patientCanCancel({ date: "2026-06-22", time: "09:30" }, now)).toBe(
       true,
     );
   });
 
-  it("is false within 24h of the start", () => {
-    expect(patientCanCancel({ date: "2026-06-20", time: "09:30" }, now)).toBe(
+  it("is true a minute before a start the same day", () => {
+    expect(patientCanCancel({ date: "2026-06-19", time: "12:01" }, now)).toBe(
+      true,
+    );
+  });
+
+  it("is false at the start", () => {
+    expect(patientCanCancel({ date: "2026-06-19", time: "12:00" }, now)).toBe(
       false,
     );
   });
 
-  it("is false exactly 24h before (must be strictly more)", () => {
-    expect(patientCanCancel({ date: "2026-06-20", time: "12:00" }, now)).toBe(
+  it("is false once the Appointment has started", () => {
+    expect(patientCanCancel({ date: "2026-06-19", time: "09:30" }, now)).toBe(
       false,
     );
+  });
+
+  it("follows the Argentine clock, whatever the server's zone", () => {
+    // 14:50 UTC is 11:50 in Argentina, ten minutes before a 12:00 start.
+    expect(
+      patientCanCancel(
+        { date: "2026-06-19", time: "12:00" },
+        new Date("2026-06-19T14:50:00Z"),
+      ),
+    ).toBe(true);
   });
 });
 
 describe("cancel", () => {
-  it("lets a Patient cancel more than 24h before the start", async () => {
+  it("lets a Patient cancel days before the start", async () => {
     const repository = await repoWith(appointment());
 
     const result = await cancel("apt-1", "patient", deps(repository));
@@ -100,23 +117,31 @@ describe("cancel", () => {
     expect((await repository.findById("apt-1"))?.status).toBe("cancelled");
   });
 
-  it("blocks a Patient within the 24h Cancellation Window", async () => {
+  it("lets a Patient cancel later the same day, before the start", async () => {
     const repository = await repoWith(
-      appointment({ date: "2026-06-20", time: "09:30" }),
+      appointment({ date: "2026-06-19", time: "12:30" }),
     );
 
     const result = await cancel("apt-1", "patient", deps(repository));
 
-    expect(result).toEqual({
-      ok: false,
-      rejection: "OutsideCancellationWindow",
-    });
+    expect(result.ok).toBe(true);
+    expect((await repository.findById("apt-1"))?.status).toBe("cancelled");
+  });
+
+  it("blocks a Patient once the Appointment has started", async () => {
+    const repository = await repoWith(
+      appointment({ date: "2026-06-19", time: "09:30" }),
+    );
+
+    const result = await cancel("apt-1", "patient", deps(repository));
+
+    expect(result).toEqual({ ok: false, rejection: "AppointmentStarted" });
     expect((await repository.findById("apt-1"))?.status).toBe("scheduled");
   });
 
-  it("lets the Professional cancel within 24h (no window restriction)", async () => {
+  it("lets the Professional cancel after the start (no restriction)", async () => {
     const repository = await repoWith(
-      appointment({ date: "2026-06-20", time: "09:30" }),
+      appointment({ date: "2026-06-19", time: "09:30" }),
     );
 
     const result = await cancel("apt-1", "professional", deps(repository));
