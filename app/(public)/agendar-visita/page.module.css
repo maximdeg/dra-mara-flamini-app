@@ -67,6 +67,10 @@
   gap: var(--space-4);
 }
 
+.sameDay {
+  margin-top: var(--space-4);
+}
+
 .deposit {
   display: flex;
   flex-direction: column;

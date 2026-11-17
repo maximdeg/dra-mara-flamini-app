@@ -25,6 +25,7 @@ import {
   formatPesos,
   type SelfPayPricing,
 } from "@/lib/deposit/deposit";
+import { todayInArgentina } from "@/lib/datetime/argentina";
 import { formatDateAR } from "@/lib/datetime/format";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -71,6 +72,9 @@ export default function AgendarVisitaPage() {
   const [times, setTimes] = useState<string[]>([]);
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
+
+  // Today on the clinic's calendar: offered only with Same-day Booking on.
+  const today = todayInArgentina(new Date());
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -394,7 +398,9 @@ export default function AgendarVisitaPage() {
                 </option>
                 {days.map((day) => (
                   <option key={day} value={day}>
-                    {formatDateAR(day)}
+                    {day === today
+                      ? `Hoy · ${formatDateAR(day)}`
+                      : formatDateAR(day)}
                   </option>
                 ))}
               </select>
@@ -418,6 +424,12 @@ export default function AgendarVisitaPage() {
               </select>
             </Field>
           </div>
+          {date && date === today ? (
+            <Alert variant="info" className={styles.sameDay}>
+              Los turnos para hoy no se pueden cancelar online. Si no podés
+              venir, comunicate con el consultorio.
+            </Alert>
+          ) : null}
         </Card>
 
         <div className={styles.actions}>

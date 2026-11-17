@@ -228,3 +228,54 @@ describe("AgendarVisitaPage — Volver next to Agendar", () => {
     expect(screen.getByRole("button", { name: "Agendar" })).toBeDisabled();
   });
 });
+
+describe("AgendarVisitaPage — booking for today", () => {
+  // "Now" is Friday 2026-06-19, 10:00 in Argentina; the Booking Window opens
+  // today (Same-day Booking on).
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-06-19T10:00:00-03:00"));
+    const others = vi.mocked(fetch).getMockImplementation()!;
+    vi.mocked(fetch).mockImplementation(async (input, init) => {
+      if (String(input).includes("/api/availability")) {
+        return {
+          ok: true,
+          json: async () => ({ days: ["2026-06-19", ...DAYS] }),
+        } as Response;
+      }
+      return others(input, init);
+    });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const NOTE = /no se pueden cancelar online/;
+
+  async function pickKind() {
+    render(<AgendarVisitaPage />);
+    change("Tipo de visita", "Practice");
+    change("Tipo de práctica", "Biopsy");
+    await screen.findByText("22/06/2026");
+  }
+
+  it("labels today's date Hoy", async () => {
+    await pickKind();
+    expect(
+      screen.getByRole("option", { name: "Hoy · 19/06/2026" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "22/06/2026" })).toBeInTheDocument();
+  });
+
+  it("explains that today's Appointments can't be cancelled online", async () => {
+    await pickKind();
+    expect(screen.queryByText(NOTE)).not.toBeInTheDocument();
+
+    change("Fecha", "2026-06-19");
+    expect(await screen.findByText(NOTE)).toBeInTheDocument();
+
+    change("Fecha", "2026-06-22");
+    await waitFor(() => expect(screen.queryByText(NOTE)).not.toBeInTheDocument());
+  });
+});
