@@ -42,6 +42,11 @@ export interface AvailabilityDependencies {
   visitDurations: VisitDurations;
   /** How many days ahead the Booking Window runs; 30 when not given. */
   bookingWindowDays?: number;
+  /**
+   * Whether the Booking Window opens today (Same-day Booking, the
+   * Professional's setting) instead of tomorrow; off when not given.
+   */
+  sameDayBooking?: boolean;
   now?: () => Date;
 }
 
@@ -56,6 +61,12 @@ function todayFor(deps: AvailabilityDependencies): string {
  * at least this many minutes after the current Argentine time.
  */
 export const SAME_DAY_NOTICE_MINUTES = 30;
+
+// How many days after today the Booking Window opens: 0 with Same-day
+// Booking on, otherwise 1 (tomorrow).
+function firstOffset(deps: AvailabilityDependencies): number {
+  return deps.sameDayBooking ? 0 : 1;
+}
 
 function toMinutes(time: string): number {
   const [h, m] = time.split(":").map(Number);
@@ -149,16 +160,17 @@ export async function availableTimesFor(
 
 /**
  * The Booking Window for a Visit Kind: the dates open for booking it — from
- * tomorrow through the Booking Window length ahead (30 days unless the
- * Professional sets another; same-day booking is not allowed), excluding
- * weekends, fixed holidays, Unavailable Days, and any day with no remaining
- * Time Slots for that kind.
+ * tomorrow (today with Same-day Booking on) through the Booking Window length
+ * ahead (30 days unless the Professional sets another), excluding weekends,
+ * fixed holidays, Unavailable Days, and any day with no remaining Time Slots
+ * for that kind — today's needing half an hour's notice.
  */
 export async function bookingWindow(
   kind: VisitKind,
   deps: AvailabilityDependencies,
 ): Promise<string[]> {
   const today = todayFor(deps);
+  const first = firstOffset(deps);
   const length = deps.bookingWindowDays ?? DEFAULT_BOOKING_WINDOW_DAYS;
   const open: string[] = [];
 
@@ -166,13 +178,13 @@ export async function bookingWindow(
   let dayDeps = deps;
   if (deps.scheduledIntervalsBetween) {
     const byDate = await deps.scheduledIntervalsBetween(
-      addDays(today, 1),
+      addDays(today, first),
       addDays(today, length),
     );
     dayDeps = { ...deps, scheduledIntervalsOn: (date) => byDate[date] ?? [] };
   }
 
-  for (let offset = 1; offset <= length; offset += 1) {
+  for (let offset = first; offset <= length; offset += 1) {
     const date = addDays(today, offset);
     const times = await availableTimesFor(date, kind, dayDeps);
     if (times.length > 0) {
@@ -188,11 +200,12 @@ export type BookingDateTimeStatus = "ok" | "outside-window" | "slot-taken";
 
 /**
  * Classify a chosen date/time for Booking's server-side guard. A date outside
- * the Booking Window (past/same-day, beyond its length, weekend, fixed holiday,
- * Unavailable Day, a non-working weekday, or a day with no range accepting the
- * kind) is "outside-window". A bookable
- * day whose specific time is no longer free is "slot-taken" — the race between
- * loading the form and submitting it — or a time not offered for this kind.
+ * the Booking Window (past, today while Same-day Booking is off, beyond its
+ * length, weekend, fixed holiday, Unavailable Day, a non-working weekday, or a
+ * day with no range accepting the kind) is "outside-window". A bookable day
+ * whose specific time is no longer free is "slot-taken" — the race between
+ * loading the form and submitting it — as is a time not offered for this
+ * kind, or a start today that has passed or is under half an hour away.
  */
 export async function classifyBookingDateTime(
   date: string,
@@ -202,7 +215,10 @@ export async function classifyBookingDateTime(
 ): Promise<BookingDateTimeStatus> {
   const today = todayFor(deps);
   const length = deps.bookingWindowDays ?? DEFAULT_BOOKING_WINDOW_DAYS;
-  if (date < addDays(today, 1) || date > addDays(today, length)) {
+  if (
+    date < addDays(today, firstOffset(deps)) ||
+    date > addDays(today, length)
+  ) {
     return "outside-window";
   }
 

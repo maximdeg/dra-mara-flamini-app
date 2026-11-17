@@ -574,3 +574,104 @@ describe("Booking Window read in one go", () => {
     expect(inOneGo).not.toContain("2026-06-22");
   });
 });
+
+describe("Same-day Booking switched on by the Professional", () => {
+  // Friday 2026-06-19, worked 09:00–10:00 like every day.
+  const at = (time: string) => () => new Date(`2026-06-19T${time}:00-03:00`);
+  const today = "2026-06-19";
+
+  it("keeps today out of the Booking Window while it is off", async () => {
+    const days = await bookingWindow("FirstVisit", deps({ now: at("08:00") }));
+    expect(days).not.toContain(today);
+  });
+
+  it("opens the Booking Window today when it is on", async () => {
+    const days = await bookingWindow(
+      "FirstVisit",
+      deps({ now: at("08:00"), sameDayBooking: true }),
+    );
+    expect(days[0]).toBe(today);
+  });
+
+  it("leaves today out once no start half an hour ahead remains", async () => {
+    // At 09:15 the last start, 09:40, is only 25 minutes away.
+    const days = await bookingWindow(
+      "FirstVisit",
+      deps({ now: at("09:15"), sameDayBooking: true }),
+    );
+    expect(days).not.toContain(today);
+    expect(days[0]).toBe("2026-06-22");
+  });
+
+  it("leaves today out when it is fully booked", async () => {
+    const days = await bookingWindow(
+      "FirstVisit",
+      deps({
+        now: at("08:00"),
+        sameDayBooking: true,
+        scheduledIntervalsOn: (date) =>
+          date === today
+            ? [{ time: "09:00", durationMinutes: 60 }]
+            : [],
+      }),
+    );
+    expect(days).not.toContain(today);
+  });
+
+  it("reads today's bookings in the one range-wide read", async () => {
+    const days = await bookingWindow(
+      "FirstVisit",
+      deps({
+        now: at("08:00"),
+        sameDayBooking: true,
+        scheduledIntervalsBetween: (from) => {
+          expect(from).toBe(today);
+          return { [today]: [{ time: "09:00", durationMinutes: 60 }] };
+        },
+      }),
+    );
+    expect(days).not.toContain(today);
+  });
+
+  it("still ends the window the Booking Window length after today", async () => {
+    const days = await bookingWindow(
+      "FirstVisit",
+      deps({ now: at("08:00"), sameDayBooking: true, bookingWindowDays: 90 }),
+    );
+    // Thursday 2026-09-17 is 90 days ahead; Friday the 18th is 91.
+    expect(days.at(-1)).toBe("2026-09-17");
+  });
+
+  it("accepts a start today at least half an hour ahead", async () => {
+    expect(
+      await classifyBookingDateTime(
+        today,
+        "09:40",
+        "FirstVisit",
+        deps({ now: at("09:05"), sameDayBooking: true }),
+      ),
+    ).toBe("ok");
+  });
+
+  it("refuses a start today under half an hour away as taken", async () => {
+    expect(
+      await classifyBookingDateTime(
+        today,
+        "09:20",
+        "FirstVisit",
+        deps({ now: at("09:05"), sameDayBooking: true }),
+      ),
+    ).toBe("slot-taken");
+  });
+
+  it("refuses today as outside the window while it is off", async () => {
+    expect(
+      await classifyBookingDateTime(
+        today,
+        "09:40",
+        "FirstVisit",
+        deps({ now: at("08:00") }),
+      ),
+    ).toBe("outside-window");
+  });
+});
