@@ -6,17 +6,19 @@ import { DurationsEditor } from "./durations-editor";
 import { ScheduleEditor } from "./schedule-editor";
 import styles from "./page.module.css";
 
-// Reads the persisted Work Schedule, Visit Durations, and Booking Window length
-// on every request.
+// Reads the persisted Work Schedule, Visit Durations, Booking Window length and
+// Same-day Booking on every request.
 export const dynamic = "force-dynamic";
 
 export default async function SchedulePage() {
   // Independent reads, so they run in parallel.
-  const [schedule, durations, bookingWindowDays] = await Promise.all([
-    getWorkScheduleRepository().then((r) => r.get()),
-    getVisitDurationsRepository().then((r) => r.get()),
-    getBookingWindowLengthRepository().then((r) => r.get()),
-  ]);
+  const [schedule, durations, bookingWindowDays, sameDayBooking] =
+    await Promise.all([
+      getWorkScheduleRepository().then((r) => r.get()),
+      getVisitDurationsRepository().then((r) => r.get()),
+      getBookingWindowLengthRepository().then((r) => r.get()),
+      getBookingWindowLengthRepository().then((r) => r.getSameDayBooking()),
+    ]);
 
   return (
     <div className={styles.page}>
@@ -28,7 +30,10 @@ export default async function SchedulePage() {
           requiere cancelarlos primero.
         </p>
       </header>
-      <BookingWindowEditor initial={bookingWindowDays} />
+      <BookingWindowEditor
+        initial={bookingWindowDays}
+        initialSameDay={sameDayBooking}
+      />
       <DurationsEditor initial={durations} />
       <ScheduleEditor initial={schedule} />
     </div>

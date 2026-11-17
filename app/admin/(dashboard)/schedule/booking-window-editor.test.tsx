@@ -13,10 +13,10 @@ vi.mock("./actions", () => ({
 
 const saveMock = vi.mocked(saveBookingWindowLengthAction);
 
-function renderEditor(initial = 30) {
+function renderEditor(initial = 30, initialSameDay = false) {
   return render(
     <ToastProvider>
-      <BookingWindowEditor initial={initial} />
+      <BookingWindowEditor initial={initial} initialSameDay={initialSameDay} />
     </ToastProvider>,
   );
 }
@@ -55,7 +55,31 @@ describe("BookingWindowEditor", () => {
     expect(await screen.findByRole("status")).toHaveTextContent(
       "Ventana de reservas guardada.",
     );
-    expect(saveMock).toHaveBeenCalledWith(90);
+    expect(saveMock).toHaveBeenCalledWith(90, false);
+  });
+
+  it("shows whether Same-day Booking is on", () => {
+    renderEditor(30, true);
+    expect(
+      screen.getByRole("checkbox", { name: "Permitir turnos para el mismo día" }),
+    ).toBeChecked();
+  });
+
+  it("saves Same-day Booking with the same button as the length", async () => {
+    saveMock.mockResolvedValue({ saved: true });
+    renderEditor(60);
+
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: "Permitir turnos para el mismo día" }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Guardar ventana de reservas" }),
+    );
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Ventana de reservas guardada.",
+    );
+    expect(saveMock).toHaveBeenCalledWith(60, true);
   });
 
   it("matches the booking window editor structure", () => {

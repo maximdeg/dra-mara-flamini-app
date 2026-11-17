@@ -61,20 +61,24 @@ export async function saveVisitDurationsAction(
 }
 
 /**
- * Save how many days ahead Patients may book. Never collides: the window only
- * limits new bookings, so Appointments already beyond a shorter one stay.
+ * Save how many days ahead Patients may book, and whether they may book today
+ * (Same-day Booking). Never collides: both only limit new bookings, so
+ * Appointments already booked stay.
  */
 export async function saveBookingWindowLengthAction(
   input: unknown,
+  sameDayBookingInput: unknown,
 ): Promise<SaveBookingWindowLengthState> {
   if (!(await requireProfessional()).ok) {
     return { error: "No autorizado." };
   }
 
-  await (await getBookingWindowLengthRepository()).save(
-    sanitizeBookingWindowLength(input),
-  );
-  // The length decides which dates are offered and accepted (Availability).
+  const repository = await getBookingWindowLengthRepository();
+  // One after the other: both upsert the same singleton document, and two
+  // concurrent upserts on a missing one could create it twice.
+  await repository.save(sanitizeBookingWindowLength(input));
+  await repository.saveSameDayBooking(sameDayBookingInput === true);
+  // The length and Same-day Booking decide which dates are offered and accepted (Availability).
   revalidatePath("/admin/schedule");
   revalidatePath("/agendar-visita");
   return { saved: true };
