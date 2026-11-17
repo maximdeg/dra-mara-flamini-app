@@ -87,8 +87,10 @@ export default function TerminosYCondicionesPage() {
             respecto a su intención de asistir, cancelar o reprogramar el turno.
           </li>
           <li>
-            Comunicar la cancelación o reprogramación con un mínimo de{" "}
-            <strong>24 horas de anticipación</strong> al turno pactado.
+            Si no puede asistir, cancelar el turno{" "}
+            <strong>lo antes posible</strong>, desde el enlace de su cita o
+            comunicándose con el consultorio, para que otro paciente pueda
+            usarlo.
           </li>
           <li>
             No utilizar el canal de mensajería para{" "}
@@ -173,8 +175,10 @@ export default function TerminosYCondicionesPage() {
         <ul>
           <li>
             <strong>Cancelación con aviso previo:</strong> el paciente puede
-            cancelar o reprogramar su turno hasta <strong>24 horas antes</strong>{" "}
-            sin cargo alguno respondiendo al mensaje o llamando al consultorio.
+            cancelar su turno <strong>en cualquier momento antes del turno</strong>{" "}
+            sin cargo alguno, desde el enlace de su cita, respondiendo al
+            mensaje o llamando al consultorio. Cancelar con anticipación permite
+            que otro paciente aproveche ese horario.
           </li>
           <li>
             <strong>Ausencia sin aviso (inasistencia):</strong> la inasistencia
