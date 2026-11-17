@@ -40,8 +40,14 @@ describe("confirmationEmail", () => {
     expect(email.subject).toBe("Tu cita quedó confirmada — Dra. Mara Flamini");
     expect(email.html).toContain("Hola Lucía, tu cita quedó confirmada");
     expect(email.html).toContain("https://clinica.example/cita/apt-1");
-    expect(email.html).toContain("24 horas antes");
+    expect(email.html).toContain(
+      "¿No podés venir? Cancelá tu turno para que otro paciente pueda usarlo.",
+    );
+    expect(email.html).not.toContain("24 horas");
     expect(email.text).toContain("Ver o cancelar tu cita: https://clinica.example/cita/apt-1");
+    expect(email.text).toContain(
+      "¿No podés venir? Cancelá tu turno para que otro paciente pueda usarlo.",
+    );
   });
 
   it("renders a health-insurance confirmation without a seña row", () => {

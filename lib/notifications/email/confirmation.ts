@@ -1,3 +1,4 @@
+import { CANCELLATION_CTA } from "../../appointments/cancellation-cta";
 import type { Appointment } from "../../appointments/appointment";
 import {
   CONSULT_TYPE_LABELS,
@@ -21,8 +22,7 @@ import {
 
 const SUBJECT = "Tu cita quedó confirmada — Dra. Mara Flamini";
 
-const CANCEL_NOTE =
-  "Podés cancelar tu cita hasta 24 horas antes del horario del turno desde ese enlace.";
+const CANCEL_NOTE = CANCELLATION_CTA;
 
 export interface ConfirmationLinks {
   /** Absolute URL of the Patient's Appointment page (`/cita/[id]`). */
