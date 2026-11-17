@@ -10,7 +10,7 @@ import { getWorkScheduleRepository } from "./get-work-schedule-repository";
  * Unavailable Days (slice 14) — both seeded/empty until the Professional edits
  * them — plus booked-interval reads through the repository seam. The single place
  * the running app composes Availability's dependencies, so Work Schedule,
- * Unavailable Day, and Booking Window length edits flow straight into the
+ * Unavailable Day, Booking Window length and Same-day Booking edits flow straight into the
  * Booking Window and Time Slots.
  */
 export async function getAvailabilityDeps(): Promise<AvailabilityDependencies> {
@@ -29,18 +29,25 @@ export async function getAvailabilityDeps(): Promise<AvailabilityDependencies> {
     getVisitDurationsRepository(),
     getBookingWindowLengthRepository(),
   ]);
-  const [workSchedule, unavailableDays, visitDurations, bookingWindowDays] =
-    await Promise.all([
-      scheduleRepository.get(),
-      unavailableDaysRepository.list(),
-      visitDurationsRepository.get(),
-      bookingWindowLengthRepository.get(),
-    ]);
+  const [
+    workSchedule,
+    unavailableDays,
+    visitDurations,
+    bookingWindowDays,
+    sameDayBooking,
+  ] = await Promise.all([
+    scheduleRepository.get(),
+    unavailableDaysRepository.list(),
+    visitDurationsRepository.get(),
+    bookingWindowLengthRepository.get(),
+    bookingWindowLengthRepository.getSameDayBooking(),
+  ]);
   return {
     workSchedule,
     unavailableDays,
     visitDurations,
     bookingWindowDays,
+    sameDayBooking,
     scheduledIntervalsOn: (date) => repository.scheduledIntervalsOn(date),
     scheduledIntervalsBetween: (from, to) =>
       repository.scheduledIntervalsBetween(from, to),
