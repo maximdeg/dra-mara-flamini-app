@@ -312,6 +312,7 @@ describe("bookManually — online booking steps around it", () => {
       scheduledIntervalsOn: (date: string) =>
         repository.scheduledIntervalsOn(date),
       visitDurations: DEFAULT_VISIT_DURATIONS, // 20 minutes each
+      now: () => NOW,
     };
     const before = await availableTimesFor("2026-06-22", "FirstVisit", availability);
     expect(before.slice(0, 3)).toEqual(["09:00", "09:20", "09:40"]);

@@ -1,5 +1,8 @@
 import { addDays, isFixedHoliday, isWeekend, weekdayOf } from "./dates";
-import { todayInArgentina } from "../datetime/argentina";
+import {
+  minutesOfDayInArgentina,
+  todayInArgentina,
+} from "../datetime/argentina";
 import type { BookedInterval } from "../appointments/appointment-repository";
 import type { VisitKind } from "../appointments/visit-kind";
 import type { VisitDurations } from "./visit-durations";
@@ -47,6 +50,12 @@ export interface AvailabilityDependencies {
 function todayFor(deps: AvailabilityDependencies): string {
   return todayInArgentina((deps.now ?? (() => new Date()))());
 }
+
+/**
+ * How much notice a start today needs: a Patient can book today only a start
+ * at least this many minutes after the current Argentine time.
+ */
+export const SAME_DAY_NOTICE_MINUTES = 30;
 
 function toMinutes(time: string): number {
   const [h, m] = time.split(":").map(Number);
@@ -105,18 +114,25 @@ function isExcludedDay(date: string, unavailable: Set<string>): boolean {
  * accepting the kind, where the whole Appointment fits the range. A Scheduled
  * Appointment (of any kind — one Professional, one agenda) is stepped around:
  * the next start is where it ends.
- * Returns [] for any non-bookable day (weekend, fixed holiday, Unavailable Day,
- * or a non-working weekday) and for a day with no range accepting the kind.
+ * Today (on the Argentine calendar), only starts at least
+ * SAME_DAY_NOTICE_MINUTES ahead of the current Argentine time are offered.
+ * Returns [] for a date already past, any non-bookable day (weekend, fixed
+ * holiday, Unavailable Day, or a non-working weekday) and for a day with no
+ * range accepting the kind.
  */
 export async function availableTimesFor(
   date: string,
   kind: VisitKind,
   deps: AvailabilityDependencies,
 ): Promise<string[]> {
+  const now = (deps.now ?? (() => new Date()))();
+  const today = todayInArgentina(now);
   const unavailable = new Set(deps.unavailableDays);
-  if (isExcludedDay(date, unavailable)) {
+  if (date < today || isExcludedDay(date, unavailable)) {
     return [];
   }
+  const earliestStart =
+    date === today ? minutesOfDayInArgentina(now) + SAME_DAY_NOTICE_MINUTES : 0;
 
   const day = deps.workSchedule.find((d) => d.weekday === weekdayOf(date));
   if (!day || !day.isWorkingDay) {
@@ -127,6 +143,7 @@ export async function availableTimesFor(
   const booked = await deps.scheduledIntervalsOn(date);
   return rangesFor(day, kind)
     .flatMap((range) => startsWithin(range, duration, booked))
+    .filter((start) => start >= earliestStart)
     .map(toTime);
 }
 

@@ -15,6 +15,8 @@ vi.mock("@/lib/availability/get-availability-deps", () => ({
     unavailableDays: [],
     scheduledIntervalsOn: () => [{ time: "09:20", durationMinutes: 20 }],
     visitDurations: DEFAULT_VISIT_DURATIONS,
+    // Friday 2026-06-19, before the Monday asked about.
+    now: () => new Date("2026-06-19T08:00:00-03:00"),
   }),
 }));
 

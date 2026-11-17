@@ -34,6 +34,8 @@ function deps(
     unavailableDays: [],
     scheduledIntervalsOn: () => [],
     visitDurations: DEFAULT_VISIT_DURATIONS,
+    // Friday 2026-06-19, 08:00 in Argentina — before every date tested.
+    now: () => new Date("2026-06-19T08:00:00-03:00"),
     ...overrides,
   };
 }
@@ -92,6 +94,65 @@ describe("availableTimesFor", () => {
         }),
       ),
     ).toEqual(["09:00", "09:40"]);
+  });
+});
+
+describe("Today's Time Slots need half an hour's notice", () => {
+  // Every day worked 10:00–11:00 with 10-minute Appointments: 10:00, 10:10, …
+  const tenToEleven: WorkSchedule = everyDayNineToTen.map((day) => ({
+    ...day,
+    ranges: [{ start: "10:00", end: "11:00" }],
+  }));
+  const tenMinutes = { ...DEFAULT_VISIT_DURATIONS, FirstVisit: 10 };
+  const at = (time: string) => () => new Date(`2026-06-19T${time}:00-03:00`);
+  const today = "2026-06-19"; // a Friday
+  const timesAt = (time: string, date = today) =>
+    availableTimesFor(
+      date,
+      "FirstVisit",
+      deps({ workSchedule: tenToEleven, visitDurations: tenMinutes, now: at(time) }),
+    );
+
+  it("drops starts less than 30 minutes away (at 10:05, 10:30 goes, 10:40 stays)", async () => {
+    expect(await timesAt("10:05")).toEqual(["10:40", "10:50"]);
+  });
+
+  it("keeps a start exactly 30 minutes away", async () => {
+    expect(await timesAt("10:10")).toEqual(["10:40", "10:50"]);
+  });
+
+  it("offers nothing once every start is under 30 minutes away", async () => {
+    expect(await timesAt("10:25")).toEqual([]);
+  });
+
+  it("follows the Argentine time of day, whatever the server's zone", async () => {
+    // 13:05 UTC is 10:05 in Argentina.
+    expect(
+      await availableTimesFor(
+        today,
+        "FirstVisit",
+        deps({
+          workSchedule: tenToEleven,
+          visitDurations: tenMinutes,
+          now: () => new Date("2026-06-19T13:05:00Z"),
+        }),
+      ),
+    ).toEqual(["10:40", "10:50"]);
+  });
+
+  it("offers nothing on a date that has already passed", async () => {
+    expect(await timesAt("10:05", "2026-06-18")).toEqual([]);
+  });
+
+  it("leaves a later date's starts untouched", async () => {
+    expect(await timesAt("10:05", "2026-06-22")).toEqual([
+      "10:00",
+      "10:10",
+      "10:20",
+      "10:30",
+      "10:40",
+      "10:50",
+    ]);
   });
 });
 
