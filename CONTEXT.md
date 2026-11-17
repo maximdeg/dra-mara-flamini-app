@@ -87,8 +87,12 @@ A bookable start time for a Visit Kind on a given day. Starts run back to back, 
 _Avoid_: Slot time, Appointment slot
 
 **Booking Window**:
-The range of dates open for booking a given Visit Kind: from **tomorrow** (same-day booking is not allowed) up to the Booking Window length ahead. Weekends, holidays, Unavailable Days, and days with no remaining Time Slots for that kind are excluded from it.
+The range of dates open for booking a given Visit Kind: from **tomorrow** — or **today** when Same-day Booking is on — up to the Booking Window length ahead (counted from today either way). Weekends, holidays, Unavailable Days, and days with no remaining Time Slots for that kind are excluded from it. "Today" is always the Argentine calendar date, whatever zone the server runs in.
 _Avoid_: Booking range, Availability window
+
+**Same-day Booking** (UI: _Permitir turnos para el mismo día_):
+The Professional's on/off switch, on the Horarios page, for whether the Booking Window opens today instead of tomorrow. One setting for every Visit Kind, off by default. Today's Time Slots need **half an hour's notice**: a start is offered only at least 30 minutes after the current Argentine time (at 10:05, 10:40 is offered and 10:30 is not). The 30 minutes are fixed, not a setting. A start that has passed or is too close when the Patient submits is refused as taken. Turning it off only limits new bookings; Appointments already booked for today stay Scheduled.
+_Avoid_: Same-day appointments, Walk-in, Urgent booking
 
 **Booking Window length** (UI: _Ventana de reservas_):
 How many days ahead the Booking Window runs — one setting for every Visit Kind, picked by the Professional on the Horarios page: 14 days (_2 semanas_), or 30 to 180 days in steps of 15 (_1 mes_ … _6 meses_); 30 by default. A "month" here is a fixed 30 days, not a calendar month. Changing it only limits new bookings: Appointments already booked beyond a shorter window stay Scheduled.
@@ -100,7 +104,7 @@ _Avoid_: Day off, Holiday, Blocked day
 (_Weekends and fixed annual holidays — New Year, Christmas — are non-bookable separately; an Unavailable Day is a one-off the Professional sets._)
 
 **Cancellation Window**:
-The period before an Appointment in which a Patient may cancel it themselves — more than 24 hours before the start time. The Professional may cancel at any time, with no such restriction. (Because same-day booking is disallowed but next-morning booking is not, an Appointment booked within 24 hours of its slot cannot be self-cancelled at all — only the Professional can cancel it.)
+The period before an Appointment in which a Patient may cancel it themselves — more than 24 hours before the start time. The Professional may cancel at any time, with no such restriction. (An Appointment booked within 24 hours of its slot — every same-day one, and next-morning ones booked the day before — cannot be self-cancelled at all; only the Professional can cancel it. The booking form says so when the Patient picks today.)
 _Avoid_: Cancellation policy, Grace period
 
 ### Notifications
@@ -114,7 +118,7 @@ The WhatsApp message sent to the Patient immediately after an Appointment is boo
 _Avoid_: Confirmation email, Receipt
 
 **Reminder** (UI: _Recordatorio_):
-The WhatsApp message sent to the Patient the day before a Scheduled Appointment, at 08:00 Argentina time, repeating its date, time, details, and Coverage Instructions. Sent once per Appointment, and only to Patients who accepted WhatsApp. An Appointment booked after that morning's run for the next day gets only its Confirmation.
+The WhatsApp message sent to the Patient the day before a Scheduled Appointment, at 08:00 Argentina time, repeating its date, time, details, and Coverage Instructions. Sent once per Appointment, and only to Patients who accepted WhatsApp. An Appointment booked after that morning's run for the next day, or booked for today under Same-day Booking, gets only its Confirmation.
 _Avoid_: Reminder email, Follow-up
 
 **Cancellation Notice**:

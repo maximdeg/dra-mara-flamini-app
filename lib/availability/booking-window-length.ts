@@ -1,7 +1,7 @@
 /**
  * Booking Window length (CONTEXT.md) — how many days ahead, counting from
- * today, Patients may book. The window always opens tomorrow; this sets where
- * it ends. One setting for every Visit Kind, picked by the Professional from
+ * today, Patients may book. The window opens tomorrow (today with Same-day
+ * Booking on); this sets where it ends. One setting for every Visit Kind, picked by the Professional from
  * fixed day counts ("1 mes" is 30 days, not a calendar month). Changing it
  * only limits new bookings — existing Appointments are never affected.
  */
