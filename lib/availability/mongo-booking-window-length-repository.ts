@@ -28,4 +28,21 @@ export class MongoBookingWindowLengthRepository implements BookingWindowLengthRe
       .collection(COLLECTION)
       .updateOne({ key: KEY }, { $set: { days } }, { upsert: true });
   }
+
+  // Same-day Booking lives on the same document; a missing field reads as off,
+  // so deployments saved before it existed need no migration.
+  async getSameDayBooking(): Promise<boolean> {
+    const doc = await this.db.collection(COLLECTION).findOne({ key: KEY });
+    return doc?.sameDayBooking === true;
+  }
+
+  async saveSameDayBooking(on: boolean): Promise<void> {
+    await this.db
+      .collection(COLLECTION)
+      .updateOne(
+        { key: KEY },
+        { $set: { sameDayBooking: on } },
+        { upsert: true },
+      );
+  }
 }

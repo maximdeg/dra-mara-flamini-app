@@ -20,4 +20,14 @@ export class InMemoryBookingWindowLengthRepository implements BookingWindowLengt
   async save(days: number): Promise<void> {
     this.days = days;
   }
+
+  private sameDayBooking = false;
+
+  async getSameDayBooking(): Promise<boolean> {
+    return this.sameDayBooking;
+  }
+
+  async saveSameDayBooking(on: boolean): Promise<void> {
+    this.sameDayBooking = on;
+  }
 }

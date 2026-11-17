@@ -55,3 +55,30 @@ describe("BookingWindowLengthRepository (in-memory)", () => {
     expect(await repository.get()).toBe(90);
   });
 });
+
+describe("Same-day Booking setting (in-memory)", () => {
+  it("is off until saved", async () => {
+    expect(
+      await new InMemoryBookingWindowLengthRepository().getSameDayBooking(),
+    ).toBe(false);
+  });
+
+  it("returns the saved value", async () => {
+    const repository = new InMemoryBookingWindowLengthRepository();
+
+    await repository.saveSameDayBooking(true);
+
+    expect(await repository.getSameDayBooking()).toBe(true);
+  });
+
+  it("is saved independently of the length", async () => {
+    const repository = new InMemoryBookingWindowLengthRepository();
+
+    await repository.save(90);
+    await repository.saveSameDayBooking(true);
+    await repository.save(60);
+
+    expect(await repository.get()).toBe(60);
+    expect(await repository.getSameDayBooking()).toBe(true);
+  });
+});
