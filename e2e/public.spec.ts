@@ -59,3 +59,32 @@ test("booking form — Deposit shown", async ({ page }) => {
   await expect(page.getByText(/Seña requerida/)).toBeVisible();
   await shot(page, "booking-deposit.png");
 });
+
+// Same-day Booking: today offered and labelled "Hoy". The browser's clock and the two availability requests are pinned, so
+// the baseline never depends on the time of day or the database.
+test("booking form — today selected", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-06-19T10:00:00-03:00"));
+  await page.route("**/api/availability?*", (route) =>
+    route.fulfill({ json: { days: ["2026-06-19", "2026-06-22", "2026-06-23"] } }),
+  );
+  await page.route("**/api/available-times/**", (route) =>
+    route.fulfill({ json: { times: ["10:40", "11:00", "11:20"] } }),
+  );
+  await page.goto("/agendar-visita");
+  await expect(
+    page.getByRole("heading", { name: "Agendar una visita" }),
+  ).toBeVisible();
+
+  // Retry the first selection until the client has hydrated.
+  await expect(async () => {
+    await page.getByLabel(/Tipo de visita/).selectOption({ label: "Práctica" });
+    await expect(page.getByLabel(/Tipo de práctica/)).toBeVisible({
+      timeout: 2000,
+    });
+  }).toPass({ timeout: 20000 });
+  await page.getByLabel(/Tipo de práctica/).selectOption({ label: "Biopsia" });
+
+  await page.getByLabel(/Fecha/).selectOption({ label: "Hoy · 19/06/2026" });
+  await expect(page.getByRole("option", { name: "10:40" })).toBeAttached();
+  await shot(page, "booking-today.png");
+});
