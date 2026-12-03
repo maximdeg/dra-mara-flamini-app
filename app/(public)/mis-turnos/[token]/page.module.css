@@ -1,0 +1,75 @@
+.page {
+  max-width: 640px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.title {
+  font-size: var(--text-3xl);
+  color: var(--brand-dark);
+  text-align: center;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.heading {
+  font-size: var(--text-xl);
+  color: var(--brand-dark);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* One turno: when, then what and for whom. Upcoming ones are links. */
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--radius-md, 8px);
+  background: var(--brand-soft);
+  color: inherit;
+  text-decoration: none;
+}
+
+a.item:hover,
+a.item:focus-visible {
+  outline: 2px solid var(--brand-dark);
+  outline-offset: 2px;
+}
+
+.when {
+  font-weight: 600;
+}
+
+.what {
+  color: var(--text-subtle);
+  font-size: var(--text-sm);
+}
+
+.action {
+  color: var(--brand-dark);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.empty {
+  color: var(--text-muted);
+}
+
+.again {
+  color: var(--brand-dark);
+  font-weight: 600;
+}
