@@ -7,7 +7,7 @@ A single-provider dermatology practice. Patients book appointments online with o
 ### People
 
 **Patient** (UI: _Paciente_):
-A person who books an appointment, identified by first name, last name, and phone number entered on the booking form, plus an optional email. There is no separate Patient record and no login — the identification lives on the Appointment itself, and the Patient re-enters it for every booking, returning to the app only to cancel. A given phone number may hold at most two **open** Appointments at a time — open meaning Scheduled with a date still in the future. Once it holds two, the Patient cannot book again until one of them ends: either Cancelled, or Completed once its date passes.
+A person who books an appointment, identified by first name, last name, and phone number entered on the booking form, plus an optional email. There is no separate Patient record and no login — the identification lives on the Appointment itself, and the Patient re-enters it for every booking. They return to the app to cancel, or to see their Appointments through a Patient Access Link. A given phone number may hold at most two **open** Appointments at a time — open meaning Scheduled with a date still in the future. Once it holds two, the Patient cannot book again until one of them ends: either Cancelled, or Completed once its date passes.
 _Avoid_: Client, User, Customer
 
 **Professional** (UI: _Profesional_):
@@ -110,6 +110,16 @@ _Avoid_: Day off, Holiday, Blocked day
 **Cancellation Window**:
 The period in which a Patient may cancel an Appointment themselves: any time before its start, on the Argentine clock — same-day Appointments included. Once it has started, only the Professional can cancel it; she may cancel at any time. Wherever Patients read about cancelling, they see one call to action rather than a deadline: _¿No podés venir? Cancelá tu turno para que otro paciente pueda usarlo._ (see ADR-0008).
 _Avoid_: Cancellation policy, Grace period
+
+### Seeing one's own Appointments
+
+**Ver mis turnos**:
+The public page where a Patient asks to see their Appointments. They type their phone and last name, and the page always answers the same way: _Si los datos coinciden con un turno, te enviamos un WhatsApp con el enlace._ It never lists Appointments itself. When the phone holds an Appointment whose last name matches loosely (ignoring case, accents and spaces), the system sends a Patient Access Link, at most once per 10 minutes and five times a day per phone (see ADR-0002).
+_Avoid_: My account, Patient portal, Login
+
+**Patient Access Link**:
+The WhatsApp link that opens a phone's Appointments. It lasts 24 hours and can be reopened until then. It lists **Próximos turnos** (Scheduled, start still ahead, each linking to its cita page where the Patient can cancel) and **Turnos anteriores** (Completed). Cancelled Appointments are left out. It covers every Appointment on the phone, whoever's name is on it, since the phone is the identity key. It is sent even when the Patient declined WhatsApp at booking, because they just asked for it. It is not a Notification: the Patient requests it, it is not about one Appointment.
+_Avoid_: Magic link, Login link, Token (in UI copy)
 
 ### Notifications
 
