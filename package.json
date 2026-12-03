@@ -12,6 +12,8 @@
     "test:visual": "playwright test",
     "test:visual:update": "playwright test --update-snapshots",
     "seed:professional": "node --env-file=.env scripts/seed-professional.mjs",
+    "seed:professional:e2e": "node --env-file=.env.e2e scripts/seed-professional.mjs",
+    "db:e2e": "docker run -d --name mara-mongo-e2e -p 27017:27017 mongo:7",
     "logo:assets": "node scripts/generate-logo-assets.mjs",
     "smoke:meta": "node --env-file=.env scripts/smoke-test-meta-whatsapp.mjs"
   },

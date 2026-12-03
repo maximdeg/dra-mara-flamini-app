@@ -6,12 +6,18 @@ the Vitest suite — those track structure; these track pixels.
 
 ## Prerequisites
 
-1. **MongoDB** running and reachable per `.env` (`MONGODB_URI`).
-2. **A seeded Professional** for the admin specs to sign in:
+1. **A local MongoDB**, never the real database in `.env`. The e2e server is
+   pinned to `mongodb://localhost:27017`, database `maraflamini-e2e` (see
+   `playwright.config.ts`; set `E2E_MONGODB_URI` to use another). With Docker:
    ```
-   npm run seed:professional
+   npm run db:e2e              # first time: creates the container
+   docker start mara-mongo-e2e # later runs
    ```
-   (defaults: `mara@example.com` / `change-me` from `.env`)
+2. **A seeded test Professional** for the admin specs to sign in
+   (`mara@example.com` / `change-me`, from `.env.e2e`):
+   ```
+   npm run seed:professional:e2e
+   ```
 3. **The chromium browser** for Playwright:
    ```
    npx playwright install chromium

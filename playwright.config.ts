@@ -74,6 +74,12 @@ export default defineConfig({
       AUTH_TRUST_HOST: "true",
       // Isolated build dir so a co-running `next dev` can't taint these pages.
       NEXT_DIST_DIR: ".next-e2e",
+      // Never the real database from .env: the suite signs in as a fixed test
+      // Professional and must not read Patient data. Next keeps a variable
+      // already in the process env over .env, so these win. Seed it with
+      // `npm run seed:professional:e2e`; set E2E_MONGODB_URI to use another.
+      MONGODB_URI: process.env.E2E_MONGODB_URI ?? "mongodb://localhost:27017",
+      MONGODB_DB: "maraflamini-e2e",
     },
   },
 });
