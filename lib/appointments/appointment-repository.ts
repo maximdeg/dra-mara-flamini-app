@@ -63,6 +63,13 @@ export interface AppointmentRepository {
    */
   findScheduledByPhone(phone: string): Promise<Appointment[]>;
   /**
+   * Every Appointment for a phone number, in any persisted status, sorted by
+   * date then time ascending. Ver mis turnos crosses this seam: it checks the
+   * typed last name against them, then lists them behind a Patient Access Link
+   * (ADR-0002, 2026-12-03 amendment).
+   */
+  findByPhone(phone: string): Promise<Appointment[]>;
+  /**
    * Record that an Appointment's Confirmation was sent (the WhatsApp
    * bookkeeping). Added in slice 06.
    */

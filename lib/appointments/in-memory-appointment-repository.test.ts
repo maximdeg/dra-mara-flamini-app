@@ -43,3 +43,37 @@ describe("InMemoryAppointmentRepository.markReminderSent", () => {
     expect((await repository.findById("b"))?.reminderSentAt).toBeUndefined();
   });
 });
+
+describe("InMemoryAppointmentRepository.findByPhone", () => {
+  it("returns every Appointment on the phone, in any status, by date then time", async () => {
+    const repository = new InMemoryAppointmentRepository();
+    await repository.create({ ...appointment("late"), date: "2026-11-05" });
+    await repository.create({
+      ...appointment("cancelled"),
+      date: "2026-11-04",
+      status: "cancelled",
+    });
+    await repository.create({ ...appointment("early"), time: "08:00" });
+    await repository.create(appointment("same-day"));
+    await repository.create({
+      ...appointment("other"),
+      patientPhone: "+5493419998877",
+    });
+
+    const found = await repository.findByPhone("+5493421112233");
+
+    expect(found.map((a) => a.id)).toEqual([
+      "early",
+      "same-day",
+      "cancelled",
+      "late",
+    ]);
+  });
+
+  it("finds nothing for a phone with no Appointments", async () => {
+    const repository = new InMemoryAppointmentRepository();
+    await repository.create(appointment("a"));
+
+    expect(await repository.findByPhone("+5493410000000")).toEqual([]);
+  });
+});

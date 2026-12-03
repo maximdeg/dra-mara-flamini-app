@@ -77,6 +77,14 @@ export class MongoAppointmentRepository implements AppointmentRepository {
     return docs;
   }
 
+  async findByPhone(phone: string): Promise<Appointment[]> {
+    return this.db
+      .collection<Appointment>(COLLECTION)
+      .find({ patientPhone: phone }, { projection: { _id: 0 } })
+      .sort({ date: 1, time: 1 })
+      .toArray();
+  }
+
   async markConfirmationSent(
     id: string,
     sentAt: string,

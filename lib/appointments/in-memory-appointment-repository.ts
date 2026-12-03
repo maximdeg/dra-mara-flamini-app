@@ -50,6 +50,12 @@ export class InMemoryAppointmentRepository implements AppointmentRepository {
     );
   }
 
+  async findByPhone(phone: string): Promise<Appointment[]> {
+    return [...this.appointments.values()]
+      .filter((a) => a.patientPhone === phone)
+      .sort(byDateThenTime);
+  }
+
   async markConfirmationSent(
     id: string,
     sentAt: string,
@@ -113,10 +119,12 @@ export class InMemoryAppointmentRepository implements AppointmentRepository {
           (query.status === undefined || a.status === query.status) &&
           (query.visitType === undefined || a.visitType === query.visitType),
       )
-      .sort((a, b) =>
-        a.date === b.date
-          ? a.time.localeCompare(b.time)
-          : a.date.localeCompare(b.date),
-      );
+      .sort(byDateThenTime);
   }
+}
+
+function byDateThenTime(a: Appointment, b: Appointment): number {
+  return a.date === b.date
+    ? a.time.localeCompare(b.time)
+    : a.date.localeCompare(b.date);
 }
