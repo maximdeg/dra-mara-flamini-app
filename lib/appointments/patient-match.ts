@@ -43,3 +43,19 @@ export function matchesPatient(
   const digits = digitsOf(search);
   return digits !== "" && digitsOf(patient.patientPhone).includes(digits);
 }
+
+/**
+ * Whether any of a phone's Appointments carries the last name a Patient typed
+ * on Ver mis turnos. The whole last name must match, though loosely (case,
+ * accents, spaces), so a stranger can't fish with a couple of letters.
+ */
+export function hasLastName(
+  appointments: Pick<Appointment, "patientLastName">[],
+  lastName: string,
+): boolean {
+  const typed = normalizeName(lastName);
+  return (
+    typed !== "" &&
+    appointments.some((a) => normalizeName(a.patientLastName) === typed)
+  );
+}
