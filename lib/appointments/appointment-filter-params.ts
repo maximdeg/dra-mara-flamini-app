@@ -18,7 +18,13 @@ function one(value: string | string[] | undefined): string | undefined {
 }
 
 /** The URL keys the Turnos filter form submits. */
-export const FILTER_KEYS = ["status", "visitType", "from", "to"] as const;
+export const FILTER_KEYS = [
+  "status",
+  "visitType",
+  "from",
+  "to",
+  "patient",
+] as const;
 
 /**
  * The Turnos tab's filter, read from its URL.
@@ -28,6 +34,9 @@ export const FILTER_KEYS = ["status", "visitType", "from", "to"] as const;
  * even empty ones, so once any key is present the values are honored as
  * given: empty means "no limit", and unknown Status or Visit Type values are
  * dropped.
+ *
+ * A Patient search counts as a submitted key, so a URL carrying only
+ * `patient` searches every date rather than just today.
  */
 export function filterFromSearchParams(
   params: SearchParams,
@@ -38,7 +47,9 @@ export function filterFromSearchParams(
   }
   const status = one(params.status);
   const visitType = one(params.visitType);
+  const patient = one(params.patient)?.trim();
   return {
+    patient: patient ? patient : undefined,
     from: one(params.from),
     to: one(params.to),
     status: DERIVED_STATUSES.includes(status as DerivedStatus)

@@ -64,6 +64,29 @@ describe("filterFromSearchParams", () => {
     expect(filter.visitType).toBeUndefined();
   });
 
+  it("reads a Patient search", () => {
+    expect(
+      filterFromSearchParams({ patient: "María Pérez", from: "", to: "" }, TODAY)
+        .patient,
+    ).toBe("María Pérez");
+  });
+
+  it("searches a Patient across every date when only the search is in the URL", () => {
+    expect(filterFromSearchParams({ patient: "perez" }, TODAY)).toEqual({
+      from: undefined,
+      to: undefined,
+      status: undefined,
+      visitType: undefined,
+      patient: "perez",
+    });
+  });
+
+  it("treats a blank Patient search as no search", () => {
+    expect(
+      filterFromSearchParams({ patient: "   ", from: "", to: "" }, TODAY).patient,
+    ).toBeUndefined();
+  });
+
   it("takes the first value when a key repeats", () => {
     expect(
       filterFromSearchParams({ from: ["2026-11-02", "2026-12-01"] }, TODAY).from,
@@ -79,6 +102,11 @@ describe("SHOW_ALL_QUERY", () => {
       to: undefined,
       status: undefined,
       visitType: undefined,
+      patient: undefined,
     });
+  });
+
+  it("clears any Patient search", () => {
+    expect(new URLSearchParams(SHOW_ALL_QUERY).get("patient")).toBe("");
   });
 });
