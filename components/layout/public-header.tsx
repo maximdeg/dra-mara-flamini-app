@@ -7,9 +7,15 @@ import styles from "./public-header.module.css";
 /**
  * The public site header, shared across the patient-facing pages (home,
  * booking, confirmation): the brand logo mark + the practice identity linking
- * home, and an "Agenda tu turno" call to action.
+ * home, and an "Agenda tu turno" call to action. With `showMyAppointments`
+ * (the MY_APPOINTMENTS_ENABLED flag, read by the layout) a "Ver mis turnos"
+ * button sits beside it.
  */
-export function PublicHeader() {
+export function PublicHeader({
+  showMyAppointments = false,
+}: {
+  showMyAppointments?: boolean;
+}) {
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
@@ -27,10 +33,22 @@ export function PublicHeader() {
             <span className={styles.role}>Dermatóloga</span>
           </span>
         </Link>
-        <Button as={Link} href="/agendar-visita" className={styles.cta}>
-          <CalendarIcon size={18} />
-          Agenda tu turno
-        </Button>
+        <div className={styles.actions}>
+          {showMyAppointments && (
+            <Button
+              as={Link}
+              href="/mis-turnos"
+              variant="secondary"
+              className={styles.cta}
+            >
+              Ver mis turnos
+            </Button>
+          )}
+          <Button as={Link} href="/agendar-visita" className={styles.cta}>
+            <CalendarIcon size={18} className={styles.ctaIcon} />
+            Agenda tu turno
+          </Button>
+        </div>
       </div>
     </header>
   );

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { PublicHeader } from "@/components/layout/public-header";
 import { ToastProvider } from "@/components/ui/toast";
+import { myAppointmentsEnabled } from "@/lib/patient-access/my-appointments-enabled";
 import { SiteFooter } from "./_sections/site-footer";
 import styles from "./layout.module.css";
 
@@ -15,7 +16,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <ToastProvider>
       <div className={styles.shell}>
-        <PublicHeader />
+        <PublicHeader showMyAppointments={myAppointmentsEnabled()} />
         <main className={styles.main}>{children}</main>
         <SiteFooter />
       </div>

@@ -26,3 +26,21 @@ describe("PublicHeader", () => {
     expect(links.some((a) => a.getAttribute("href") === "/")).toBe(true);
   });
 });
+
+describe("PublicHeader — Ver mis turnos", () => {
+  it("is hidden while Ver mis turnos is off", () => {
+    render(<PublicHeader />);
+    expect(screen.queryByRole("link", { name: "Ver mis turnos" })).toBeNull();
+  });
+
+  it("sits beside Agenda tu turno when on", () => {
+    render(<PublicHeader showMyAppointments />);
+
+    expect(
+      screen.getByRole("link", { name: "Ver mis turnos" }),
+    ).toHaveAttribute("href", "/mis-turnos");
+    expect(
+      screen.getByRole("link", { name: /Agenda tu turno/ }),
+    ).toBeInTheDocument();
+  });
+});
