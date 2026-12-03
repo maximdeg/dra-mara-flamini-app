@@ -15,6 +15,10 @@ The single dermatologist who offers appointments and owns all availability and a
 _Avoid_: Provider, Proveedor, Doctor, User, Account, Admin
 (_"Admin" / "dashboard" is the UI surface the Professional uses — not a separate person or role._)
 
+**Patient search** (UI: _Paciente_, on Turnos):
+How the Professional finds a Patient's Appointments on the Turnos list: by any part of the first or last name, ignoring case and accents, or by phone digits. A search covers every date unless the Professional also sets a date range. With no Patient entity (ADR-0002), it matches each Appointment's own identification. Each row shows the Patient's phone and email under the name.
+_Avoid_: Patient lookup, Patient record
+
 ### The appointment
 
 **Appointment** (UI: _Cita_):
