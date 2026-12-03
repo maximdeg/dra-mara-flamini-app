@@ -3,6 +3,7 @@ import type {
   AppointmentQuery,
   AppointmentRepository,
 } from "./appointment-repository";
+import { matchesPatient } from "./patient-match";
 import { statusOf, type DerivedStatus } from "./status";
 import type { VisitType } from "./visit-type";
 
@@ -27,6 +28,11 @@ export interface AppointmentFilter {
   /** Derived Status: scheduled | cancelled | completed. */
   status?: DerivedStatus;
   visitType?: VisitType;
+  /**
+   * What the Professional typed to find a Patient: words of the name, or phone
+   * digits (see matchesPatient). Blank or absent means every Patient.
+   */
+  patient?: string;
 }
 
 /** An Appointment paired with its derived Status, ready for display. */
@@ -67,7 +73,14 @@ export async function listAppointments(
   };
   const appointments = await deps.repository.findAppointments(query);
 
-  const views = appointments.map((appointment) => ({
+  // The Patient match is loose (accents, case, phone separators), so it runs
+  // here rather than in each persistence adapter, like the Status split below.
+  const search = filter.patient ?? "";
+  const matching = appointments.filter((appointment) =>
+    matchesPatient(search, appointment),
+  );
+
+  const views = matching.map((appointment) => ({
     appointment,
     status: statusOf(appointment, now),
   }));

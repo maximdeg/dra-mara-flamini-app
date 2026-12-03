@@ -137,4 +137,65 @@ describe("listAppointments", () => {
 
     expect(views.map((v) => v.appointment.id)).toEqual(["future", "practice"]);
   });
+
+  describe("searching for a Patient", () => {
+    async function patients(): Promise<InMemoryAppointmentRepository> {
+      return repoWith(
+        appointment({ id: "lucia" }), // Lucía Gómez, 3421112233
+        appointment({
+          id: "maria",
+          date: "2026-06-23",
+          patientFirstName: "María",
+          patientLastName: "Pérez",
+          patientPhone: "+5493415551234",
+        }),
+        appointment({
+          id: "maria-cancelled",
+          date: "2026-06-24",
+          patientFirstName: "María",
+          patientLastName: "Pérez",
+          status: "cancelled",
+        }),
+      );
+    }
+
+    it("keeps only the Appointments whose Patient matches the name", async () => {
+      const views = await listAppointments(
+        { patient: "perez" },
+        deps(await patients()),
+      );
+
+      expect(views.map((v) => v.appointment.id)).toEqual([
+        "maria",
+        "maria-cancelled",
+      ]);
+    });
+
+    it("ignores accents and case", async () => {
+      const views = await listAppointments(
+        { patient: "GOMEZ LUCIA" },
+        deps(await patients()),
+      );
+
+      expect(views.map((v) => v.appointment.id)).toEqual(["lucia"]);
+    });
+
+    it("finds a Patient by phone digits", async () => {
+      const views = await listAppointments(
+        { patient: "555-1234" },
+        deps(await patients()),
+      );
+
+      expect(views.map((v) => v.appointment.id)).toEqual(["maria"]);
+    });
+
+    it("combines with a Status filter", async () => {
+      const views = await listAppointments(
+        { patient: "maria", status: "cancelled" },
+        deps(await patients()),
+      );
+
+      expect(views.map((v) => v.appointment.id)).toEqual(["maria-cancelled"]);
+    });
+  });
 });
