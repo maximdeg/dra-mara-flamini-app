@@ -133,6 +133,31 @@ describe("AppointmentsTable", () => {
     );
   });
 
+  it("shows the Patient's phone and email under the name, with a dash for a missing one", () => {
+    render(
+      <ToastProvider>
+        <AppointmentsTable
+          views={[
+            { appointment: appointment(), status: "scheduled" },
+            {
+              appointment: appointment({
+                id: "a5",
+                patientPhone: "",
+                patientEmail: null,
+              }),
+              status: "scheduled",
+            },
+          ]}
+        />
+      </ToastProvider>,
+    );
+
+    expect(screen.getByText("+5493415551234")).toBeInTheDocument();
+    expect(screen.getByText("ana@example.com")).toBeInTheDocument();
+    // The second row has neither: one dash each for phone and email.
+    expect(screen.getAllByText("—")).toHaveLength(2);
+  });
+
   it("offers a cancel action only for a scheduled row", () => {
     render(
       <ToastProvider>

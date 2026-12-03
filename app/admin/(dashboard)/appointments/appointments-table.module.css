@@ -22,3 +22,12 @@
 .reminderSent {
   composes: noWhatsapp;
 }
+
+/* The Patient's phone and email, as quiet lines under the name, so the
+   Professional can reach them without leaving Turnos. */
+.contact {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--text-xs, 0.75rem);
+  overflow-wrap: anywhere;
+}

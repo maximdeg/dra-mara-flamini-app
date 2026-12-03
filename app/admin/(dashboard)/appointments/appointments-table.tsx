@@ -78,6 +78,12 @@ export function AppointmentsTable({ views }: { views: AppointmentView[] }) {
                     recordatorio enviado
                   </span>
                 )}
+                <span className={styles.contact}>
+                  {appointment.patientPhone || "—"}
+                </span>
+                <span className={styles.contact}>
+                  {appointment.patientEmail || "—"}
+                </span>
               </TD>
               <TD>
                 {VISIT_TYPE_LABELS[appointment.visitType]}
