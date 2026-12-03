@@ -9,6 +9,24 @@
   color: var(--brand-dark);
 }
 
+.filterCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* The Patient search: a wide field with its button alongside. */
+.search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: end;
+}
+
+.searchField {
+  flex: 1 1 260px;
+}
+
 .filters {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));

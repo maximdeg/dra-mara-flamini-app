@@ -35,8 +35,28 @@ export default async function AdminAppointmentsPage({
     <div className={styles.page}>
       <h1 className={styles.title}>Turnos</h1>
 
-      <Card>
+      <Card className={styles.filterCard}>
+        {/* Its own form, so a search never inherits the date range the
+            filter form pre-fills (today on a fresh visit): with no dates it
+            searches every date, keeping the chosen Estado and Tipo. */}
+        <form method="get" className={styles.search} role="search">
+          <Field label="Paciente" className={styles.searchField}>
+            <input
+              type="search"
+              name="patient"
+              defaultValue={filter.patient ?? ""}
+              placeholder="Nombre, apellido o teléfono"
+            />
+          </Field>
+          <input type="hidden" name="status" value={filter.status ?? ""} />
+          <input type="hidden" name="visitType" value={filter.visitType ?? ""} />
+          <Button type="submit">Buscar</Button>
+        </form>
+
         <form method="get" className={styles.filters}>
+          {filter.patient && (
+            <input type="hidden" name="patient" value={filter.patient} />
+          )}
           <Field label="Estado">
             <select name="status" defaultValue={filter.status ?? ""}>
               <option value="">Todos</option>
