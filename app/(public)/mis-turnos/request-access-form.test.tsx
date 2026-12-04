@@ -32,7 +32,7 @@ describe("RequestAccessForm", () => {
     submit("342 15 111 2233", "Gómez");
 
     expect(
-      await screen.findByText(/Si los datos coinciden con un turno/),
+      await screen.findByText(/Si coinciden los datos de tu turno/),
     ).toBeInTheDocument();
     const formData = actionMock.mock.calls[0][1];
     expect(formData.get("phone")).toBe("342 15 111 2233");

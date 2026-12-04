@@ -24,7 +24,7 @@ export async function requestPatientAccess(
   try {
     const issued = await issuePatientAccess(phone, lastName, deps);
     if (issued) {
-      await sendPatientAccessLinkWhatsApp(issued.phone, issued.token, deps);
+      await sendPatientAccessLinkWhatsApp(issued, deps);
     }
   } catch (error) {
     console.error("Ver mis turnos: could not send a Patient Access Link", error);

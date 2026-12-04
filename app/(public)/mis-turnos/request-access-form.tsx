@@ -21,8 +21,7 @@ export function RequestAccessForm() {
   if (state.ok) {
     return (
       <p className={styles.message} role="status">
-        Si los datos coinciden con un turno, te enviamos un WhatsApp con el
-        enlace para ver tus turnos. El enlace vale por 24 horas.
+        Si coinciden los datos de tu turno, te vamos a enviar un enlace a tu WhatsApp para que puedas ver tus turnos. El enlace tiene validez por 24 horas.
       </p>
     );
   }

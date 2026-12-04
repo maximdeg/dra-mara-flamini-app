@@ -52,7 +52,8 @@ describe("requestPatientAccess", () => {
 
     expect(sender.sent).toHaveLength(1);
     expect(sender.last?.to).toBe(PHONE);
-    expect(sender.last?.params[0]).toMatch(/\/mis-turnos\/tok$/);
+    expect(sender.last?.params[0]).toBe("Lucía");
+    expect(sender.last?.params[1]).toMatch(/\/mis-turnos\/tok$/);
   });
 
   it("sends nothing when they don't match", async () => {

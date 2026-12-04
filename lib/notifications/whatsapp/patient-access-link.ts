@@ -2,9 +2,10 @@ import { siteUrl } from "../../site-url";
 import type { WhatsAppMessage, WhatsAppSender } from "./whatsapp-sender";
 
 /**
- * The Patient Access Link template (submitted to Meta 2026-12-03). [es_AR],
- * one body parameter: {{1}} the full link. Like every template, the name,
- * language and parameter count are a contract with what Meta approves.
+ * The Patient Access Link template, approved by Meta 2026-12-04. [es_AR], two
+ * body parameters: {{1}} the Patient's first name ("Hola {{1}}"), {{2}} the
+ * full link. Like every template, the name, language and parameter count are
+ * a contract with what Meta approved: a wrong count is rejected (132000).
  */
 const PATIENT_ACCESS_LINK_TEMPLATE_NAME = "patient_appointments_link";
 const PATIENT_ACCESS_LINK_TEMPLATE_LANGUAGE = "es_AR";
@@ -14,16 +15,27 @@ export function patientAccessUrl(token: string): string {
   return siteUrl(`/mis-turnos/${encodeURIComponent(token)}`);
 }
 
+/** Who gets a Patient Access Link, and the link itself. */
+export interface PatientAccessLink {
+  /** Normalized (E.164) phone. */
+  phone: string;
+  /** Greets the Patient: the first name on their latest matching booking. */
+  firstName: string;
+  token: string;
+}
+
 /** The WhatsApp carrying a Patient Access Link to the phone that asked. */
 export function patientAccessLinkWhatsApp(
-  phone: string,
-  token: string,
+  link: PatientAccessLink,
 ): WhatsAppMessage {
   return {
-    to: phone,
+    to: link.phone,
     templateName: PATIENT_ACCESS_LINK_TEMPLATE_NAME,
     language: PATIENT_ACCESS_LINK_TEMPLATE_LANGUAGE,
-    params: [patientAccessUrl(token)],
+    params: [
+      link.firstName, // {{1}} nombre
+      patientAccessUrl(link.token), // {{2}} link
+    ],
   };
 }
 
@@ -38,9 +50,8 @@ export interface PatientAccessLinkWhatsAppDeps {
  * answers the Patient the same way either way.
  */
 export async function sendPatientAccessLinkWhatsApp(
-  phone: string,
-  token: string,
+  link: PatientAccessLink,
   deps: PatientAccessLinkWhatsAppDeps,
 ): Promise<void> {
-  await deps.sender.send(patientAccessLinkWhatsApp(phone, token));
+  await deps.sender.send(patientAccessLinkWhatsApp(link));
 }

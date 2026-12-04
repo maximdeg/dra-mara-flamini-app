@@ -62,7 +62,7 @@ describe("issuePatientAccess", () => {
 
     const issued = await issuePatientAccess("0342 15 111-2233", "gomez", deps);
 
-    expect(issued).toEqual({ token: "token-1", phone: PHONE });
+    expect(issued).toEqual({ token: "token-1", phone: PHONE, firstName: "Lucía" });
   });
 
   it("issues nothing for a wrong last name, an unknown phone or an unreadable phone", async () => {
@@ -125,5 +125,25 @@ describe("resolvePatientAccess", () => {
     advance(24 * 60);
     expect(await resolvePatientAccess("token-1", deps)).toBeNull();
     expect(await resolvePatientAccess("made-up", deps)).toBeNull();
+  });
+});
+
+describe("issuePatientAccess — greeting", () => {
+  it("greets with the first name on the Patient's latest booking under that last name", async () => {
+    const appointments = new InMemoryAppointmentRepository();
+    await appointments.create(appointment({ id: "old", date: "2026-10-01", patientFirstName: "Lu" }));
+    await appointments.create(appointment({ id: "new", date: "2026-12-20", patientFirstName: "Lucía" }));
+    // A family member on the same phone, with another last name.
+    await appointments.create(
+      appointment({ id: "kid", date: "2026-12-30", patientFirstName: "Tomás", patientLastName: "Ruiz" }),
+    );
+
+    const issued = await issuePatientAccess(PHONE, "Gómez", {
+      appointments,
+      tokens: new InMemoryPatientAccessTokenRepository(),
+      now: () => NOW,
+    });
+
+    expect(issued?.firstName).toBe("Lucía");
   });
 });

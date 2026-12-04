@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { AppointmentRepository } from "../appointments/appointment-repository";
-import { hasLastName } from "../appointments/patient-match";
+import { withLastName } from "../appointments/patient-match";
 import { normalizeArgentinePhone } from "../phone/phone";
 import type { PatientAccessTokenRepository } from "./patient-access-token-repository";
 
@@ -43,20 +43,26 @@ export interface IssuePatientAccessDeps {
 /**
  * Issue a Patient Access Link for a phone, as typed, when one of its
  * Appointments carries the typed last name and the phone is within its send
- * limits. Returns the plaintext token and the normalized phone to send it to,
- * or null. A mismatch and a limit look the same to the caller, which shows the
- * same message either way.
+ * limits. Returns the plaintext token, the normalized phone to send it to and
+ * the first name to greet, or null. A mismatch and a limit look the same to
+ * the caller, which shows the same message either way.
  */
 export async function issuePatientAccess(
   phoneInput: string,
   lastName: string,
   deps: IssuePatientAccessDeps,
-): Promise<{ token: string; phone: string } | null> {
+): Promise<{ token: string; phone: string; firstName: string } | null> {
   const phone = normalizeArgentinePhone(phoneInput);
   if (phone === null) return null;
 
-  const appointments = await deps.appointments.findByPhone(phone);
-  if (!hasLastName(appointments, lastName)) return null;
+  // Sorted by date, so the last match is the Patient's most recent booking:
+  // its first name greets them in the WhatsApp.
+  const matches = withLastName(
+    await deps.appointments.findByPhone(phone),
+    lastName,
+  );
+  if (matches.length === 0) return null;
+  const firstName = matches[matches.length - 1].patientFirstName;
 
   const now = (deps.now ?? (() => new Date()))();
   const issued = await deps.tokens.issuedSince(
@@ -78,7 +84,7 @@ export async function issuePatientAccess(
     issuedAt: now.toISOString(),
     expiresAt: new Date(now.getTime() + LINK_LIFETIME_MS).toISOString(),
   });
-  return { token, phone };
+  return { token, phone, firstName };
 }
 
 export interface ResolvePatientAccessDeps {

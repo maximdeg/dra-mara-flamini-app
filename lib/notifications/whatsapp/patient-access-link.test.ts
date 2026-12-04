@@ -20,18 +20,21 @@ describe("patientAccessUrl", () => {
 });
 
 describe("sendPatientAccessLinkWhatsApp", () => {
-  it("sends the link template, with the link as its one parameter, to the phone that asked", async () => {
+  it("sends the link template, greeting the Patient by name, to the phone that asked", async () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://clinic.example");
     const sender = new FakeWhatsAppSender();
 
-    await sendPatientAccessLinkWhatsApp("+5493421112233", "tok", { sender });
+    await sendPatientAccessLinkWhatsApp(
+      { phone: "+5493421112233", firstName: "Lucía", token: "tok" },
+      { sender },
+    );
 
     expect(sender.sent).toEqual([
       {
         to: "+5493421112233",
         templateName: "patient_appointments_link",
         language: "es_AR",
-        params: ["https://clinic.example/mis-turnos/tok"],
+        params: ["Lucía", "https://clinic.example/mis-turnos/tok"],
       },
     ]);
   });

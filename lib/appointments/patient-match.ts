@@ -53,9 +53,15 @@ export function hasLastName(
   appointments: Pick<Appointment, "patientLastName">[],
   lastName: string,
 ): boolean {
+  return withLastName(appointments, lastName).length > 0;
+}
+
+/** The Appointments carrying that last name, matched as in hasLastName. */
+export function withLastName<T extends Pick<Appointment, "patientLastName">>(
+  appointments: T[],
+  lastName: string,
+): T[] {
   const typed = normalizeName(lastName);
-  return (
-    typed !== "" &&
-    appointments.some((a) => normalizeName(a.patientLastName) === typed)
-  );
+  if (typed === "") return [];
+  return appointments.filter((a) => normalizeName(a.patientLastName) === typed);
 }
