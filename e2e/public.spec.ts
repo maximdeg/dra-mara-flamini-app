@@ -54,7 +54,8 @@ test("booking form — Deposit shown", async ({ page }) => {
   await page
     .getByLabel(/Tipo de práctica/)
     .selectOption({ label: "Criocirugía" });
-  await page.getByLabel(/Cobertura/).selectOption({ label: "Practica Particular" });
+  // By value: the label carries the price, which depends on the database.
+  await page.getByLabel(/Cobertura/).selectOption("self-pay:PracticaParticular");
 
   await expect(page.getByText(/Seña requerida/)).toBeVisible();
   await shot(page, "booking-deposit.png");
@@ -87,4 +88,35 @@ test("booking form — today selected", async ({ page }) => {
   await page.getByLabel(/Fecha/).selectOption({ label: "Hoy · 19/06/2026" });
   await expect(page.getByRole("option", { name: "10:40" })).toBeAttached();
   await shot(page, "booking-today.png");
+});
+
+// Ver mis turnos (on in the e2e server). The request is submitted with details
+// that match no Patient: the answer is the same neutral message, and nothing is
+// sent. The list opens a fixed seeded link (see my-appointments-fixture).
+test("ver mis turnos — request", async ({ page }) => {
+  await page.goto("/mis-turnos");
+  await expect(page.getByRole("heading", { name: "Ver mis turnos" })).toBeVisible();
+  await shot(page, "my-appointments-request.png");
+});
+
+test("ver mis turnos — submitted", async ({ page }) => {
+  await page.goto("/mis-turnos");
+  // Retry until hydrated: a click before React attaches is lost.
+  await expect(async () => {
+    await page.getByLabel(/Teléfono/).fill("0342 15 000-0001");
+    await page.getByLabel(/Apellido/).fill("Nadie");
+    await page.getByRole("button", { name: "Enviarme el enlace" }).click();
+    await expect(page.getByRole("status")).toBeVisible({ timeout: 3000 });
+  }).toPass({ timeout: 30000 });
+  await shot(page, "my-appointments-submitted.png");
+});
+
+test("ver mis turnos — list", async ({ page }) => {
+
+  // Seeded by seed.setup.ts.
+  await page.goto("/mis-turnos/e2e-visual-baseline-token");
+  await expect(page.getByRole("heading", { name: "Próximos turnos" })).toBeVisible();
+  await expect(page.getByText("12/01/2099 · 10:00–10:20")).toBeVisible();
+  await expect(page.getByText("14/01/2099")).toHaveCount(0); // Cancelled: left out
+  await shot(page, "my-appointments-list.png");
 });

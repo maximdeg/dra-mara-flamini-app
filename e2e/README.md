@@ -40,6 +40,11 @@ npm run test:visual:update   # regenerate baselines (after an intended change)
 - **public-mobile** (`public-mobile.spec.ts`): the same stable public views
   (home, sign-in, booking initial) at a phone viewport (iPhone-13, 390×844),
   each also asserting no horizontal overflow. Guards the mobile pass (#20/#21).
+- **Ver mis turnos** (in both public specs): the request form, the neutral
+  answer after a non-matching submit, and the list behind a fixed link that
+  `seed.setup.ts` writes to the e2e database (dates in 2000 and 2099, so it
+  never drifts). The e2e server runs with `MY_APPOINTMENTS_ENABLED=true` and no
+  WhatsApp token, so a run never sends a real message.
 - **admin** (`admin.spec.ts`, authenticated): appointments list, calendar (pinned
   to a fixed past month so "today" never drifts the baseline).
 

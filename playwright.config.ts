@@ -32,9 +32,12 @@ export default defineConfig({
   },
   projects: [
     { name: "setup", testMatch: /auth\.setup\.ts/ },
+    // Seeds the fixed Ver mis turnos Patient and link the public specs open.
+    { name: "seed", testMatch: /seed\.setup\.ts/ },
     {
       name: "public",
       testMatch: /public\.spec\.ts/,
+      dependencies: ["seed"],
       use: { ...devices["Desktop Chrome"] },
     },
     {
@@ -43,6 +46,7 @@ export default defineConfig({
       // supports `isMobile` emulation. Guards the #20/#21 mobile pass.
       name: "public-mobile",
       testMatch: /public-mobile\.spec\.ts/,
+      dependencies: ["seed"],
       use: {
         browserName: "chromium",
         viewport: { width: 390, height: 844 },
@@ -80,6 +84,11 @@ export default defineConfig({
       // `npm run seed:professional:e2e`; set E2E_MONGODB_URI to use another.
       MONGODB_URI: process.env.E2E_MONGODB_URI ?? "mongodb://localhost:27017",
       MONGODB_DB: "maraflamini-e2e",
+      // Ver mis turnos is on in production, so the baselines show it.
+      MY_APPOINTMENTS_ENABLED: "true",
+      // A test run never sends a real WhatsApp: with no token the sender
+      // refuses, and every send is best-effort.
+      META_WHATSAPP_ACCESS_TOKEN: "",
     },
   },
 });
