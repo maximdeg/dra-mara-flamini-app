@@ -90,7 +90,15 @@
     display: none;
   }
 
+  /* Stacked, the two buttons share one width so they read as a pair. */
+  .actions:has(> :nth-child(2)) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
+  }
+
   .actions:has(> :nth-child(2)) .cta {
+    justify-content: center;
     font-size: var(--text-sm);
   }
 }
